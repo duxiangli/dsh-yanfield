@@ -99,6 +99,11 @@ export function NovelCard({ novel, onDelete, onEdit }: NovelCardProps) {
               icon: <Download className="size-3.5" />,
               onSelect: () => downloadNovelExport(novel.id),
             },
+            {
+              label: tr("导出 EPUB"),
+              icon: <BookOpen className="size-3.5" />,
+              onSelect: () => downloadNovelExport(novel.id, { format: "epub" }),
+            },
             { separator: true },
             {
               label: tr("删除作品"),

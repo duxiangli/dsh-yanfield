@@ -14,6 +14,7 @@ import { NovelGrid, NovelGridSkeleton } from "@/components/library/NovelGrid";
 import { CreateNovelDialog } from "@/components/library/CreateNovelDialog";
 import { EditNovelDialog } from "@/components/library/EditNovelDialog";
 import { filterAndSortNovels } from "@/components/library/utils";
+import { WritingStats } from "@/components/library/WritingStats";
 import {
   GENRE_ALL,
   type NovelListItem,
@@ -196,6 +197,10 @@ export default function LibraryPage() {
         </header>
 
         <div className="mt-6">
+          <WritingStats />
+        </div>
+
+        <div className="mt-4">
           <LibraryToolbar
             search={search}
             onSearchChange={setSearch}

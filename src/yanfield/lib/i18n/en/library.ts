@@ -52,6 +52,7 @@ export const library: Record<string, TranslateValue> = {
   "编辑信息": "Edit details",
   "作品概览": "Book overview",
   "导出 Markdown": "Export Markdown",
+  "导出 EPUB": "Export EPUB",
   "还没有简介，点开写两句梗概吧。": "No summary yet. Open it and add a few lines.",
 
   // 新建 / 编辑
@@ -151,4 +152,12 @@ export const library: Record<string, TranslateValue> = {
   "五块档案与冲突": "Five archives and conflicts",
   "三栏编辑器": "Three-pane editor",
   "志怪": "Weird fiction",
+  "写作统计": "Writing stats",
+  "连续写作 {days} 天": { one: "{days}-day streak", other: "{days}-day streak" },
+  "本周 {words} 字": "{words} words this week",
+  "今日 {words} 字": "{words} words today",
+  "日均 {words} 字": "{words} words/day on average",
+  "近 14 天每日字数": "Daily word count, last 14 days",
+  "近 14 天 · {days} 天动笔": "Last 14 days · {days} active",
+  "还没有写作记录，写第一章就会出现在这里。": "No writing history yet — it appears after your first chapter.",
 }

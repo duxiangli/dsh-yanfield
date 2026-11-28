@@ -4,7 +4,7 @@ import { apiUrl } from "@/lib/client/api";
 /** 触发浏览器下载导出文件（GET /api/export/[novelId] 返回 attachment）。 */
 export function downloadNovelExport(
   novelId: string,
-  options: { format?: "md" | "txt"; scope?: "book" | "chapter" | "volume" } = {},
+  options: { format?: "md" | "txt" | "epub"; scope?: "book" | "chapter" | "volume" } = {},
 ): void {
   const params = new URLSearchParams({ format: options.format ?? "md", scope: options.scope ?? "book" });
   const href = apiUrl(`/api/export/${novelId}?${params.toString()}`);

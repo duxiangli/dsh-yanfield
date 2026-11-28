@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Moon, Palette, Sun, SunMoon, Type } from "lucide-react";
+import { Languages, Moon, Palette, Sun, SunMoon, Type } from "lucide-react";
 import { Card, Input, Segmented, Slider, Switch, useToast } from "@/components/ui/kit";
 import { useT } from "@/lib/i18n";
 import { applyTheme, applyUiFont, UI_FONT_OPTIONS, type ThemeMode, type UiFont } from "@/lib/ui/theme";
@@ -18,9 +18,25 @@ const THEME_OPTIONS: { value: ThemeMode; icon: React.ReactNode; label: string }[
   { value: "system", icon: <SunMoon className="size-3.5" aria-hidden />, label: "跟随系统" },
 ];
 
+// 独立版构建注入 __YANFIELD_STANDALONE__=true；DSH 插件版里语言跟随宿主，不显示此卡。
+declare const __YANFIELD_STANDALONE__: boolean | undefined;
+const isStandaloneBuild = typeof __YANFIELD_STANDALONE__ !== "undefined" && __YANFIELD_STANDALONE__ === true;
+
+const LOCALE_KEY = "yanfield:locale";
+
+function readLocaleChoice(): string {
+  try {
+    const raw = window.localStorage.getItem(LOCALE_KEY);
+    return raw === "zh" || raw === "en" ? raw : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
 export function AppearanceSection({ settings, update }: AppearanceSectionProps) {
   const tr = useT();
   const { toast } = useToast();
+  const [localeChoice, setLocaleChoice] = React.useState<string>(() => (typeof window === "undefined" ? "auto" : readLocaleChoice()));
   if (!settings) return null;
 
   const themeOptions = THEME_OPTIONS.map((option) => ({
@@ -94,6 +110,33 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps) 
           {tr("只放大左栏、菜单、列表这些界面文字；正文的字号仍在「编辑器」里调。")}
         </p>
       </Card>
+
+      {isStandaloneBuild ? (
+        <Card className="p-4">
+          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+            <Languages className="size-3.5 text-ink-3" aria-hidden />
+            {tr("界面语言")}
+          </h3>
+          <div className="mt-3">
+            <Segmented
+              options={[
+                { value: "auto", label: tr("跟随浏览器") },
+                { value: "zh", label: "中文" },
+                { value: "en", label: "English" },
+              ]}
+              value={localeChoice}
+              onChange={(value) => {
+                const choice = value === "zh" || value === "en" ? value : "auto";
+                setLocaleChoice(choice);
+                const setter = (window as unknown as Record<string, unknown>).__yanfieldSetLocale;
+                if (typeof setter === "function") (setter as (next: string) => void)(choice);
+                toast({ title: tr("语言已切换"), tone: "success" });
+              }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] text-ink-3">{tr("只切换界面语言；书稿内容不会被翻译，AI 用你写作的语言回复。")}</p>
+        </Card>
+      ) : null}
 
       <Card className="p-4">
         <h3 className="text-[13px] font-medium text-ink">{tr("写作行为")}</h3>

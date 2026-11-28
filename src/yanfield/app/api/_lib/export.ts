@@ -6,7 +6,7 @@ import { stripHtml } from "@/lib/ui/cn";
 import TurndownService from "turndown";
 import { looksLikeHtml, textToHtml } from "./text";
 
-export type ExportFormat = "md" | "txt";
+export type ExportFormat = "md" | "txt" | "epub";
 export type ExportScope = "book" | "volume" | "chapter";
 
 export interface ExportVolumeGroup {
@@ -23,7 +23,7 @@ export interface ExportInput {
 }
 
 export interface ExportResult {
-  body: string;
+  body: string | Uint8Array;
   fileName: string;
   contentType: string;
 }
@@ -51,7 +51,9 @@ markdownConverter.addRule("highlight", {
 });
 
 export function asExportFormat(value: string | null | undefined): ExportFormat {
-  return value === "txt" ? "txt" : "md";
+  if (value === "txt") return "txt";
+  if (value === "epub") return "epub";
+  return "md";
 }
 
 export function asExportScope(value: string | null | undefined): ExportScope {
@@ -162,12 +164,12 @@ export function buildExport(input: ExportInput): ExportResult {
 
 /** 构造带 Content-Disposition 的附件下载响应（中文文件名走 RFC 5987） */
 export function buildExportResponse(result: ExportResult): Response {
-  const format = result.contentType.includes("markdown") ? "md" : "txt";
-  const asciiName = `yanfield-${dateStamp()}.${format}`;
+  const ext = result.contentType.includes("markdown") ? "md" : result.contentType.includes("epub") ? "epub" : "txt";
+  const asciiName = `yanfield-${dateStamp()}.${ext}`;
   const headers = new Headers({
     "Content-Type": result.contentType,
     "Content-Disposition": `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(result.fileName)}`,
     "Cache-Control": "no-store",
   });
-  return new Response(result.body, { status: 200, headers });
+  return new Response(result.body as BodyInit, { status: 200, headers });
 }

@@ -516,4 +516,8 @@ export const settings: Record<string, TranslateValue> = {
   "「{name}」已移除": "“{name}” removed",
   "砚田演示模型（离线，无需 Key）": "Yanfield demo model (offline, no key)",
   "砚田演示模型 · 正文": "Yanfield demo model · prose",
+  "界面语言": "Interface language",
+  "跟随浏览器": "Follow browser",
+  "语言已切换": "Language switched",
+  "只切换界面语言；书稿内容不会被翻译，AI 用你写作的语言回复。": "Only the UI language changes; your manuscript is never translated, and the AI replies in the language you write in.",
 }

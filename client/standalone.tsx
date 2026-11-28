@@ -50,8 +50,18 @@ installLocaleBridge({
   },
 })
 
-/** 独立版的语言切换入口（后续可接进设置页）。 */
+/** 独立版的语言切换入口（设置 → 外观 → 界面语言调用）。传 "auto" 清除偏好、跟随浏览器。 */
 ;(window as unknown as Record<string, unknown>).__yanfieldSetLocale = (next: unknown) => {
+  if (next === "auto") {
+    try {
+      window.localStorage.removeItem(LOCALE_KEY)
+    } catch {
+      /* ignore */
+    }
+    activeLocale = detectLocale()
+    notifyLocale()
+    return
+  }
   const locale = normalizeLocale(typeof next === "string" ? next : "zh")
   activeLocale = locale
   try {

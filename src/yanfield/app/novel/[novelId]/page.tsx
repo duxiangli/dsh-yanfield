@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Archive, Download, Pencil, Target } from "lucide-react";
+import { ArrowLeft, Archive, BookOpen, Download, Pencil, Target } from "lucide-react";
 import AppShell from "@/components/layout/AppShell";
 import { Badge, Button, Card, Progress, Skeleton } from "@/components/ui/kit";
 import { useApi, useDataChanged } from "@/lib/client/api";
@@ -199,6 +199,14 @@ export default function NovelOverviewPage() {
                 onClick={() => downloadNovelExport(novel.id, { format: "md", scope: "book" })}
               >
                 {tr("导出全书")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<BookOpen className="size-3.5" />}
+                onClick={() => downloadNovelExport(novel.id, { format: "epub", scope: "book" })}
+              >
+                {tr("导出 EPUB")}
               </Button>
               <Link
                 href={editorHref(novel.id, lastChapter?.chapter.id)}

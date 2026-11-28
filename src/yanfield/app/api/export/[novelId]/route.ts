@@ -7,6 +7,7 @@ import {
   buildExportResponse,
   type ExportVolumeGroup,
 } from "@/app/api/_lib/export";
+import { buildEpub } from "@/app/api/_lib/epub";
 import { queryParam } from "@/app/api/_lib/http";
 
 export const runtime = "nodejs";
@@ -18,8 +19,8 @@ export const GET = handle<{ novelId: string }>(async (request, { params }) => {
 
   const formatRaw = queryParam(request, "format");
   const scopeRaw = queryParam(request, "scope");
-  if (formatRaw && formatRaw !== "md" && formatRaw !== "txt") {
-    return bad("format 仅支持 md 或 txt");
+  if (formatRaw && formatRaw !== "md" && formatRaw !== "txt" && formatRaw !== "epub") {
+    return bad("format 仅支持 md、txt 或 epub");
   }
   if (scopeRaw && scopeRaw !== "book" && scopeRaw !== "volume" && scopeRaw !== "chapter") {
     return bad("scope 仅支持 book、volume 或 chapter");
@@ -32,6 +33,24 @@ export const GET = handle<{ novelId: string }>(async (request, { params }) => {
     volume: item,
     chapters: item.chapters,
   }));
+
+  if (format === "epub") {
+    if (scope === "book") {
+      return buildExportResponse(await buildEpub({ novel: tree.novel, scope, volumes, looseChapters: tree.looseChapters }));
+    }
+    if (!id) {
+      return bad(scope === "volume" ? "导出分卷需要提供 id（卷 ID）" : "导出单章需要提供 id（章节 ID）");
+    }
+    if (scope === "volume") {
+      const volume = tree.volumes.find((item) => item.id === id);
+      if (!volume) return notFound("卷不存在");
+      return buildExportResponse(await buildEpub({ novel: tree.novel, scope, volumes: [{ volume, chapters: volume.chapters }], looseChapters: [] }));
+    }
+    const chapter = volumes.flatMap((group) => group.chapters).find((item) => item.id === id)
+      ?? tree.looseChapters.find((item) => item.id === id);
+    if (!chapter) return notFound("章节不存在");
+    return buildExportResponse(await buildEpub({ novel: tree.novel, scope, volumes: [], looseChapters: [chapter] }));
+  }
 
   if (scope === "book") {
     return buildExportResponse(

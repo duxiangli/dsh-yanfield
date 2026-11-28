@@ -146,7 +146,7 @@ await build({
   },
   plugins: [atAliasPlugin(), cssModulePlugin()],
   loader: { ".css": "text" },
-  define: { __YANFIELD_BUILD__: JSON.stringify(buildStamp) },
+  define: { __YANFIELD_BUILD__: JSON.stringify(buildStamp), __YANFIELD_STANDALONE__: "true" },
   minify: true,
   keepNames: true,
   legalComments: "none",
