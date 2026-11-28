@@ -1,0 +1,34 @@
+# 砚田独立版桌面打包配置（electron-builder）
+# 产物：release/Yanfield-Setup-<version>.exe（NSIS，按用户安装，无需管理员）
+appId: com.yanfield.desktop
+productName: Yanfield
+directories:
+  output: release
+  buildResources: build
+# 只打包桌面壳与独立版产物；领域代码已编译进 dist/standalone/host.js。
+# 运行时零原生依赖（node:sqlite 为 Node 内置），生产依赖仅 electron-updater。
+files:
+  - desktop/**/*
+  - dist/standalone/**/*
+  - package.json
+# 源 package.json 的 main 指向 DSH 插件入口；打包产物里改写为桌面壳。
+extraMetadata:
+  main: desktop/main.cjs
+# ESM 宿主 bundle 用动态 import 加载，关 asar 避免 ESM/asar 兼容问题（产物仅数 MB）。
+asar: false
+win:
+  target: nsis
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 砚田
+  unicode: true
+  language: 2052
+  artifactName: Yanfield-Setup-${version}.${ext}
+publish:
+  provider: github
+  owner: duxiangli
+  repo: dsh-yanfield

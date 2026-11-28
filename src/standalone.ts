@@ -19,9 +19,48 @@ import { spawn } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { createRequire } from "node:module"
 import { handleHttp } from "./http"
 import { getDb, getDbPath } from "./yanfield/lib/db"
 import { ensureReady } from "./yanfield/lib/seed"
+import { setSecretCodec } from "./yanfield/lib/secret-codec"
+
+const ENC_PREFIX = "enc:v1:"
+
+/**
+ * 桌面形态（Electron 主进程）下用 safeStorage 加密 API Key 落盘：
+ * Windows DPAPI / macOS Keychain / Linux libsecret。浏览器形态与 DSH 插件版不激活，
+ * 行为与上游一致。旧明文 Key 读取时原样兼容，下次写入自动升级为密文。
+ */
+async function installDesktopSecretCodec(): Promise<void> {
+  if (!process.versions.electron || process.type !== "browser") return
+  try {
+    const nodeRequire = createRequire(import.meta.url)
+    const { safeStorage } = nodeRequire("electron") as {
+      safeStorage: {
+        isEncryptionAvailable?: () => boolean
+        isAsyncEncryptionAvailable?: () => Promise<boolean>
+        encryptString: (plain: string) => Buffer
+        decryptString: (cipher: Buffer) => string
+      }
+    }
+    // Electron 45 弃用了同步 isEncryptionAvailable；有异步版就用异步版。
+    const ok = typeof safeStorage.isAsyncEncryptionAvailable === "function"
+      ? await safeStorage.isAsyncEncryptionAvailable()
+      : (safeStorage.isEncryptionAvailable?.() ?? false)
+    if (!ok) return
+    setSecretCodec({
+      encode: (plain) => ENC_PREFIX + safeStorage.encryptString(plain).toString("base64"),
+      decode: (stored) => {
+        if (!stored.startsWith(ENC_PREFIX)) return stored
+        return safeStorage.decryptString(Buffer.from(stored.slice(ENC_PREFIX.length), "base64"))
+      },
+    })
+    console.log("[yanfield] API Key 已启用系统级加密存储（safeStorage）")
+  } catch {
+    /* 加密不可用时退回明文（与浏览器形态一致），不阻断启动 */
+  }
+}
 
 const COOKIE_NAME = "yf_session"
 const DEFAULT_PORT = 4760
@@ -135,6 +174,7 @@ export async function startStandalone(options: StandaloneOptions = {}): Promise<
   const connection = makeConnection(token)
   const ctx = { get: (name: string) => (name === "connection" ? connection : undefined) }
 
+  await installDesktopSecretCodec()
   // 与插件版相同的初始化：建库、迁移、内置预设、演示服务/示例书稿。
   await ensureReady()
 

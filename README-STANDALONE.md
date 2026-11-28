@@ -12,7 +12,23 @@
 
 环境要求：Node.js ≥ 22.19（使用内置 `node:sqlite`，零原生依赖）。
 
-### 方式一：原生桌面窗口（推荐）
+### 方式零：Windows 安装包（双击安装）
+
+```bash
+npm run dist
+```
+
+产出 `release/Yanfield-Setup-<版本>.exe`（NSIS，按用户安装、无需管理员，中文安装界面）。
+安装后桌面/开始菜单出现「砚田」快捷方式。托盘常驻：关闭按钮最小化到托盘，
+托盘菜单可打开窗口/检查更新/退出；退出时自动关服务并做 WAL checkpoint。
+安装包版本内置自动更新（electron-updater + GitHub Releases，发布新版后自动下载并提示重启安装）。
+
+国内网络加速：`ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`、
+`ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/`。
+
+**注意**：安装版与开发版（npm run desktop）共用同一个书稿数据库，不要同时运行两者。
+
+### 方式一：原生桌面窗口（开发运行）
 
 ```bash
 npm ci
@@ -67,6 +83,8 @@ npm run standalone
 - 服务只绑定 `127.0.0.1`，不监听局域网。
 - 每次启动生成随机会话令牌：首页种 `HttpOnly` Cookie，API 校验 Cookie（或 `Authorization: Bearer`）。
 - 校验 Host 头仅允许回环地址，防 DNS rebinding。
+- **API Key 加密落盘（桌面形态）**：Electron safeStorage（Windows DPAPI / macOS Keychain / Linux libsecret），
+  库里只存 `enc:v1:` 前缀密文；旧明文 Key 读取时兼容，下次写入自动升级。浏览器形态与 DSH 插件版不激活，行为与上游一致。
 - 无遥测；只有发起 AI 请求时，相关上下文才会发给你配置的模型服务。
 
 ## 语言切换
@@ -90,12 +108,16 @@ npm test                   # DSH 插件版回归（构建 + 清单检查 + 冒�
 | `client/standalone.tsx` | 独立前端入口：整页挂载、主题/语言自理 |
 | `scripts/build-standalone.mjs` | 第三个构建目标（React 打进包内） |
 | `scripts/smoke-standalone.mjs` | 独立版冒烟测试 |
-| `desktop/main.cjs` | Electron 桌面壳：窗口/单实例/生命周期/外链处理 |
+| `desktop/main.cjs` | Electron 桌面壳：窗口/托盘/单实例/更新检查/生命周期/外链处理 |
 | `scripts/desktop.mjs` | 桌面启动器（剔除 ELECTRON_RUN_AS_NODE 干扰） |
+| `scripts/make-icon.mjs` + `scripts/icon-render.cjs` | 用 Electron 把 icon.svg 栅格化为安装包/托盘图标 |
+| `scripts/run-builder.mjs` | 干净环境运行 electron-builder |
+| `electron-builder.yml` | NSIS 打包与 GitHub 更新通道配置 |
+| `src/yanfield/lib/secret-codec.ts` | 可注入密钥编解码接缝（桌面版注入 safeStorage） |
 | `启动砚田.cmd` | Windows 一键启动（浏览器形态） |
 
 ## 后续路线
 
-按《砚田Yanfield本地软件化方案》推进：桌面壳已落地（原生窗口/单实例/优雅退出），
-待办：安装包（electron-builder NSIS/dmg）、自动更新、托盘、safeStorage 托管 API Key、
-语言切换接进设置页；随后 EPUB 导出、写作统计、本地模型深化、知识图谱、多模型对比等。
+按《砚田Yanfield本地软件化方案》推进：安装包/托盘/更新检查/safeStorage 已落地，
+待办：发布 GitHub Release 启用自动更新通道、代码签名、语言切换接进设置页；
+随后 EPUB 导出、写作统计、本地模型深化、知识图谱、多模型对比等。
