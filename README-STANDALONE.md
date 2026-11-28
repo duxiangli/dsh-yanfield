@@ -12,6 +12,19 @@
 
 环境要求：Node.js ≥ 22.19（使用内置 `node:sqlite`，零原生依赖）。
 
+### 方式一：原生桌面窗口（推荐）
+
+```bash
+npm ci
+npm run desktop
+```
+
+Electron 壳（Electron 45，内置 Node 24）：原生窗口、单实例锁（重复启动唤起已有窗口）、
+退出时自动关服务并做 WAL checkpoint。首次运行会自动下载 Electron 二进制；
+网络受限时可用镜像：`ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
+
+### 方式二：本地服务 + 浏览器
+
 - Windows：双击仓库根目录的 `启动砚田.cmd`（首次自动安装依赖并构建）。
 - 任意平台命令行：
 
@@ -77,9 +90,12 @@ npm test                   # DSH 插件版回归（构建 + 清单检查 + 冒�
 | `client/standalone.tsx` | 独立前端入口：整页挂载、主题/语言自理 |
 | `scripts/build-standalone.mjs` | 第三个构建目标（React 打进包内） |
 | `scripts/smoke-standalone.mjs` | 独立版冒烟测试 |
-| `启动砚田.cmd` | Windows 一键启动 |
+| `desktop/main.cjs` | Electron 桌面壳：窗口/单实例/生命周期/外链处理 |
+| `scripts/desktop.mjs` | 桌面启动器（剔除 ELECTRON_RUN_AS_NODE 干扰） |
+| `启动砚田.cmd` | Windows 一键启动（浏览器形态） |
 
 ## 后续路线
 
-按《砚田Yanfield本地软件化方案》推进：P3 Electron 桌面化（原生窗口/托盘/安装包/自动更新、
-safeStorage 托管 Key），随后 EPUB 导出、写作统计、本地模型深化、知识图谱、多模型对比等。
+按《砚田Yanfield本地软件化方案》推进：桌面壳已落地（原生窗口/单实例/优雅退出），
+待办：安装包（electron-builder NSIS/dmg）、自动更新、托盘、safeStorage 托管 API Key、
+语言切换接进设置页；随后 EPUB 导出、写作统计、本地模型深化、知识图谱、多模型对比等。
