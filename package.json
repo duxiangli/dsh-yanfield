@@ -67,6 +67,9 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "standalone": "node scripts/build-standalone.mjs && node dist/standalone/host.js",
+    "smoke:standalone": "node scripts/build-standalone.mjs && node scripts/smoke-standalone.mjs",
     "check": "node scripts/check.mjs && node scripts/check-i18n.mjs",
     "smoke": "node scripts/smoke.mjs",
     "test": "node scripts/build.mjs && node scripts/check.mjs && node scripts/smoke.mjs",
